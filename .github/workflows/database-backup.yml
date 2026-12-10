@@ -1,0 +1,54 @@
+name: Encrypted database backup and restore check
+
+on:
+  workflow_dispatch:
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: restore
+          POSTGRES_PASSWORD: restore
+          POSTGRES_DB: restore_check
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U restore -d restore_check"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      BACKUP_DATABASE_URL: ${{ secrets.BACKUP_DATABASE_URL }}
+      BACKUP_ENCRYPTION_KEY: ${{ secrets.BACKUP_ENCRYPTION_KEY }}
+    steps:
+      - name: Check backup configuration
+        id: configuration
+        run: |
+          if [ -n "$BACKUP_DATABASE_URL" ] && [ -n "$BACKUP_ENCRYPTION_KEY" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::Set BACKUP_DATABASE_URL and BACKUP_ENCRYPTION_KEY repository secrets to enable encrypted backups."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Create encrypted backup
+        if: steps.configuration.outputs.ready == 'true'
+        run: |
+          pg_dump --format=custom --no-owner --no-acl "$BACKUP_DATABASE_URL" --file=iqas.dump
+          openssl enc -aes-256-cbc -salt -pbkdf2 -in iqas.dump -out iqas.dump.enc -pass env:BACKUP_ENCRYPTION_KEY
+          rm iqas.dump
+      - name: Verify backup can be restored
+        if: steps.configuration.outputs.ready == 'true'
+        run: |
+          openssl enc -d -aes-256-cbc -pbkdf2 -in iqas.dump.enc -out restore.dump -pass env:BACKUP_ENCRYPTION_KEY
+          pg_restore --no-owner --no-acl --exit-on-error --dbname=postgresql://restore:restore@localhost:5432/restore_check restore.dump
+          psql postgresql://restore:restore@localhost:5432/restore_check -c 'SELECT COUNT(*) AS migration_count FROM "_prisma_migrations";'
+          rm restore.dump
+      - uses: actions/upload-artifact@v4
+        if: steps.configuration.outputs.ready == 'true'
+        with:
+          name: iqas-database-backup-${{ github.run_id }}
+          path: iqas.dump.enc
+          retention-days: 14
+          if-no-files-found: error

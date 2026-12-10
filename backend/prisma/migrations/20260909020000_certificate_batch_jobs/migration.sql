@@ -1,0 +1,3 @@
+ALTER TYPE "BackgroundJobType" ADD VALUE 'CERTIFICATE_BATCH';
+ALTER TABLE "BackgroundJob" ADD COLUMN "result" JSONB,
+ADD COLUMN "requestedById" INTEGER;

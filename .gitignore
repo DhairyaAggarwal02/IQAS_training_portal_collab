@@ -1,0 +1,30 @@
+# Dependencies
+**/node_modules/
+
+# Environment variables and local secrets
+**/.env
+**/.env.*
+!**/.env.example
+
+# Frontend build and test output
+frontend/dist/
+frontend/test-results/
+frontend/playwright-report/
+*.iqasbak
+**/coverage/
+
+# Runtime-generated and user-uploaded files
+backend/uploads/
+backend/private-storage/
+backend/work/
+
+# Logs and operating-system metadata
+*.log
+.Rhistory
+**/.Rhistory
+.DS_Store
+**/.DS_Store
+
+# Local deployment metadata
+.vercel/
+.railway/

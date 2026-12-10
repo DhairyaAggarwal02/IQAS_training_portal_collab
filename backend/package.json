@@ -1,0 +1,45 @@
+{
+  "name": "backend",
+  "version": "1.0.0",
+  "engines": { "node": ">=22.13.0 <23" },
+  "main": "index.js",
+  "scripts": {
+    "start": "node scripts/prepare-storage.js && node src/index.js",
+    "db:deploy": "node scripts/deploy-migrations.js",
+    "dev": "nodemon src/index.js",
+    "worker": "node src/worker.js",
+    "security:preflight": "node scripts/security-preflight.js",
+    "test": "node --test test/*.test.js",
+    "test:integration": "node --test test/integration/*.test.js",
+    "test:all": "npm test && npm run test:integration",
+    "check": "node --check src/index.js && npm run test:all",
+    "create-super-admin": "node scripts/create-super-admin.js",
+    "postinstall": "prisma generate"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "",
+  "dependencies": {
+    "@prisma/client": "^5.22.0",
+    "@sentry/node": "^10.71.0",
+    "archiver": "^8.0.0",
+    "bcryptjs": "^3.0.3",
+    "cors": "^2.8.6",
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
+    "jsonwebtoken": "^9.0.3",
+    "libphonenumber-js": "^1.13.9",
+    "multer": "^2.5.0",
+    "nodemailer": "^10.5.0",
+    "pdf-lib": "^1.17.1",
+    "qrcode": "^1.5.4"
+  },
+  "overrides": {
+    "minimatch": "^11.0.6"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14",
+    "prisma": "^5.22.0"
+  }
+}

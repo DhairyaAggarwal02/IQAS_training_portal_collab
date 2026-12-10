@@ -1,0 +1,67 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: iqas
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d iqas"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/iqas
+      JWT_SECRET: ci-jwt-secret-that-is-longer-than-thirty-two-characters
+      TOTP_ENCRYPTION_KEY: ci-totp-key-that-is-separate-and-longer-than-thirty-two-characters
+      JWT_EXPIRES_IN: 1h
+      NODE_ENV: test
+      CORS_ORIGINS: http://localhost:3000
+      FRONTEND_URL: http://localhost:3000
+      PRIVATE_STORAGE_ROOT: /tmp/iqas-private-storage
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: |
+            backend/package-lock.json
+            frontend/package-lock.json
+      - name: Install backend dependencies
+        working-directory: backend
+        run: npm ci
+      - name: Validate and migrate schema
+        working-directory: backend
+        run: npx prisma validate && npx prisma migrate deploy
+      - name: Test backend
+        working-directory: backend
+        run: npm run test:all
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm ci
+      - name: Lint and build frontend
+        working-directory: frontend
+        run: npm test && npm run lint && npm run build
+      - name: Audit production dependencies
+        # Browser checks use mocked records; database behavior is tested above.
+        run: npm audit --omit=dev --prefix backend && npm audit --omit=dev --prefix frontend
+      - name: Install browser
+        working-directory: frontend
+        run: npx playwright install --with-deps chromium
+      - name: Browser regression tests
+        working-directory: frontend
+        run: npm run test:e2e

@@ -1,0 +1,1599 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+//////////////////////////////////////////////////////
+// ENUMS
+//////////////////////////////////////////////////////
+
+enum Role {
+  USER
+  TRAINER
+  ADMIN
+  SUPER_ADMIN
+}
+
+enum EmailDeliveryStatus {
+  QUEUED
+  SENT
+  DELIVERED
+  BOUNCED
+  COMPLAINED
+  FAILED
+  SKIPPED
+}
+
+enum OperationalEventLevel {
+  INFO
+  WARNING
+  ERROR
+  CRITICAL
+}
+
+enum BackgroundJobType {
+  EMAIL
+  CERTIFICATE_BATCH
+}
+
+enum BackgroundJobStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+  CANCELLED
+}
+
+enum TrainingMode {
+  ONLINE
+  OFFLINE
+  HYBRID
+}
+
+enum TrainingStatus {
+  ACTIVE
+  CANCELLED
+}
+
+enum ApplicationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum PaymentStatus {
+  PENDING
+  SUCCESS
+  FAILED
+}
+
+enum PaymentMethod {
+  UPI
+  CARD
+  NET_BANKING
+  RAZORPAY
+  STRIPE
+}
+
+enum PaymentCurrency {
+  INR
+  USD
+}
+
+enum AccountType {
+  INDIVIDUAL
+  ORGANISATION
+}
+
+enum TrainerInvitationStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+  CANCELLED
+}
+
+enum TrainerPayoutStatus {
+  DUE
+  PAID
+}
+
+enum EnrollmentSource {
+  STANDARD
+  COMPLIMENTARY
+  ADMIN_LATE
+  SUPER_ADMIN_RETROACTIVE
+}
+
+enum AssessorEnrollmentSource {
+  STANDARD
+  COMPLIMENTARY
+  ELIGIBILITY_OVERRIDE
+  RETEST
+}
+
+enum AssessorCertificateType {
+  ASSESSOR_PASSED
+  PARTICIPATION
+  INDUCTION_INTERNAL
+}
+
+enum AssessorCertificateStatus {
+  GENERATED
+  SIGNED_UPLOADED
+  ISSUED
+  REVOKED
+}
+
+enum BlogReviewStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum AccountStatus {
+  INVITED
+  ACTIVE
+  DEACTIVATED
+  INVITATION_EXPIRED
+}
+
+enum TrainerVerificationStatus {
+  NOT_SUBMITTED
+  PENDING_REVIEW
+  CHANGES_REQUESTED
+  VERIFIED
+  REJECTED
+}
+
+enum TrainerProfileChangeStatus {
+  PENDING
+  CHANGES_REQUESTED
+  REJECTED
+}
+
+enum FeedbackQuestionType {
+  STAR_RATING
+  SINGLE_CHOICE
+  SHORT_PARAGRAPH
+}
+
+enum FeedbackProgrammeType {
+  NORMAL_TRAINING
+  ASSESSOR_TRAINING
+  INDUCTION_TRAINING
+}
+
+enum AssessorApplicationType {
+  TESTING_CALIBRATION
+  MEDICAL_TESTING
+  PROFICIENCY_TESTING_PROVIDER
+  REFERENCE_MATERIAL_PRODUCER
+  INSPECTION_BODY
+}
+
+enum AssessorPathway {
+  ASSESSOR_TRAINING
+  INDUCTION
+}
+
+enum AssessorApplicationStatus {
+  PENDING_REVIEW
+  CHANGES_REQUESTED
+  REJECTED
+  APPROVED
+  COURSE_ASSIGNED
+  PASSED
+  FAILED
+  PROMOTED_TO_ASSESSOR
+}
+
+enum AssessorCourseStatus {
+  DRAFT
+  PUBLISHED
+  COMPLETED
+  CANCELLED
+}
+
+enum AssessorScheduleType {
+  EXACT
+  TO_BE_ANNOUNCED
+}
+
+enum AssessorRegistrationStatus {
+  OPEN
+  PAUSED
+  CLOSED
+}
+
+enum AssessorEnrollmentStatus {
+  ASSIGNED
+  IN_PROGRESS
+  AWAITING_RESULT
+  PASSED
+  FAILED
+  PROMOTED
+}
+
+enum AssessorPreRegistrationStatus {
+  SUBMITTED
+  CHANGES_REQUESTED
+  REJECTED
+  APPROVED
+  PAYMENT_PENDING
+  PAYMENT_UNDER_REVIEW
+  REGISTERED
+}
+
+enum AssessorProfileChangeStatus {
+  PENDING
+  CHANGES_REQUESTED
+  REJECTED
+}
+
+enum AuditAction {
+  MANAGED_ACCOUNT_ACTION
+  SUPPORT_STARTED
+  SUPPORT_VIEWED
+  SUPPORT_ENDED
+  LOGIN_OTP_RESENT
+  ASSESSOR_REVIEWED
+  ASSESSOR_RESULT_RECORDED
+  ASSESSOR_RETEST_ASSIGNED
+  ASSESSOR_CERTIFICATE_PREPARED
+  ASSESSOR_CERTIFICATE_UPLOADED
+  ROLE_CHANGED
+  ROLE_GRANTED
+  ROLE_REVOKED
+  TRAINER_ACTIVATED
+  TRAINER_DEACTIVATED
+  PAYMENT_APPROVED
+  PAYMENT_REJECTED
+  PAYMENT_WAIVED
+  TRAINING_CANCELLED
+  TRAINING_UNCANCELLED
+  TRAINING_UPDATED
+  COMPLIMENTARY_REGISTRATION
+  CERTIFICATE_ISSUED
+  CERTIFICATE_REISSUED
+  CERTIFICATE_WITHHELD
+  CERTIFICATE_RELEASED
+  SUPER_ADMIN_CREATED
+  TRAINER_INVITED
+  TRAINER_INVITATION_ACCEPTED
+  TRAINER_INVITATION_REJECTED
+  TRAINER_REMOVED
+  TRAINER_PAYOUT_RECORDED
+  CERTIFICATE_DISPLAY_NAME_CHANGED
+  ADMIN_LATE_ENROLLMENT
+  RETROACTIVE_ENROLLMENT
+  ATTENDANCE_CONFIRMED
+  FEEDBACK_REQUIREMENT_WAIVED
+  FEEDBACK_REQUIREMENT_RESTORED
+  PAYMENT_SETTINGS_UPDATED
+  TRAINER_ACCOUNT_INVITED
+  TRAINER_VERIFICATION_SUBMITTED
+  TRAINER_VERIFICATION_APPROVED
+  TRAINER_VERIFICATION_CHANGES_REQUESTED
+  TRAINER_VERIFICATION_REJECTED
+  TRAINER_PROFILE_CHANGE_SUBMITTED
+  TRAINER_PROFILE_CHANGE_APPROVED
+  TRAINER_PROFILE_CHANGE_CHANGES_REQUESTED
+  TRAINER_PROFILE_CHANGE_REJECTED
+  TRAINER_PROFILE_CHANGE_WITHDRAWN
+  SESSION_REPLACED
+  ADMIN_TOTP_RESET
+}
+
+//////////////////////////////////////////////////////
+// USER
+//////////////////////////////////////////////////////
+
+model User {
+  managedConversionTarget ManagedConversionRequest? @relation("ManagedConversionTarget")
+  managedConversionRequests ManagedConversionRequest[] @relation("ManagedConversionRequester")
+  managementMode         String      @default("SELF")
+  managedById            Int?
+  managementContact      String?
+  managementReason       String?
+  managementConsent     String?
+  managedSince           DateTime?
+  handoverRequestedAt    DateTime?
+  id                     Int         @id @default(autoincrement())
+  firstName              String
+  lastName               String
+  email                  String      @unique
+  password               String
+  phone                  String?
+  certificateDisplayName String?
+  certificateTitle       String?
+  certificateCustomTitle String?
+  accountType            AccountType @default(INDIVIDUAL)
+  organizationName       String?
+  designation            String?
+  addressLine            String?
+  city                   String?
+  state                  String?
+  addressCountry         String?
+  postalCode             String?
+  gstNumber              String?
+
+  role                       Role                         @default(USER)
+  roleGrants                 UserRoleGrant[]
+  isVerified                 Boolean                      @default(false)
+  isActive                   Boolean                      @default(true)
+  accountStatus              AccountStatus                @default(ACTIVE)
+  trainerVerificationStatus  TrainerVerificationStatus    @default(NOT_SUBMITTED)
+  trainerInvitationTokenHash String?                      @unique
+  trainerInvitationExpiresAt DateTime?
+  emailVerifiedAt            DateTime?
+  trainerProfile             TrainerVerificationProfile?
+  trainerProfileChange       TrainerProfileChangeRequest?
+
+  // User Applications
+  applications Application[] @relation("UserApplications")
+
+  // Trainer Conducts Trainings
+  trainings              Training[]                  @relation("TrainerTrainings")
+  trainerInvitations     TrainingTrainerInvitation[] @relation("InvitedTrainer")
+  sentTrainerInvitations TrainingTrainerInvitation[] @relation("TrainerInvitationSender")
+  trainerPayouts         TrainerPayout[]             @relation("TrainerPayoutRecipient")
+  trainerAssignments     TrainingTrainerAssignment[] @relation("AssignedTrainer")
+  paidTrainerPayouts     TrainerPayout[]             @relation("TrainerPayoutAdmin")
+
+  // Admin Created Trainings
+  createdTrainings Training[] @relation("AdminCreatedTrainings")
+
+  // Admin Updated Trainings
+  updatedTrainings Training[] @relation("AdminUpdatedTrainings")
+
+  // Admin Approved Applications
+  approvedApplications Application[] @relation("AdminApprovedApplications")
+
+  // Admin Waived Application Payments
+  waivedApplications Application[] @relation("AdminWaivedApplicationPayments")
+
+  withheldCertificateApplications Application[] @relation("AdminWithheldCertificates")
+  adminEnrolledApplications       Application[] @relation("AdminEnrolledApplications")
+  attendanceConfirmedApplications Application[] @relation("AttendanceConfirmedApplications")
+  feedbackWaivedApplications      Application[] @relation("AdminWaivedApplicationFeedback")
+
+  // Admin Approved Payments
+  approvedPayments Payment[] @relation("AdminApprovedPayments")
+
+  // Admin Issued Certificates
+  issuedCertificates        Certificate[] @relation("AdminIssuedCertificates")
+  uploadedTrainingMaterials Training[]    @relation("TrainingMaterialUploader")
+
+  // Notifications
+  notifications Notification[]
+
+  auditLogs                               AuditLog[]                      @relation("AuditActor")
+  organizationMembers                     OrganizationMember[]
+  updatedPaymentSettings                  PaymentSettings[]               @relation("PaymentSettingsUpdater")
+  authoredBlogPosts                       BlogPost[]                      @relation("BlogAuthor")
+  blogLikes                               BlogLike[]
+  blogReviews                             BlogReview[]
+  sessions                                AuthSession[]
+  authStepChallenges                      AuthStepChallenge[]
+  totpCredential                          TotpCredential?
+  passwordResetTokens                     PasswordResetToken[]
+  emailVerificationTokens                 EmailVerificationToken[]
+  createdAssessorCourses                  AssessorCourse[]                @relation("AssessorCourseCreator")
+  reviewedAssessorApplications            AssessorApplication[]           @relation("AssessorApplicationReviewer")
+  confirmedAssessorResults                AssessorEnrollment[]            @relation("AssessorResultConfirmer")
+  waivedAssessorFeedback                  AssessorEnrollment[]            @relation("AssessorFeedbackWaiverAdmin")
+  assignedAssessorEnrollments             AssessorEnrollment[]            @relation("AssessorEnrollmentAssigner")
+  instructedAssessorCourses               AssessorCourse[]                @relation("AssessorCourseInstructor")
+  reviewedAssessorPreRegistrations        AssessorCoursePreRegistration[] @relation("AssessorPreRegistrationReviewer")
+  reviewedAssessorPreRegistrationPayments AssessorCoursePreRegistration[] @relation("AssessorPreRegistrationPaymentReviewer")
+  reviewedAssessorProfileChanges          AssessorProfileChangeRequest[]  @relation("AssessorProfileChangeReviewer")
+  generatedAssessorCertificates           AssessorCertificate[]           @relation("AssessorCertificateGenerator")
+  uploadedAssessorCertificates            AssessorCertificate[]           @relation("AssessorCertificateUploader")
+  issuedAssessorCertificates              AssessorCertificate[]           @relation("AssessorCertificateIssuer")
+  approvedAssessorCourseCertificates      AssessorCourse[]                @relation("AssessorCourseCertificateApprover")
+  assessorAccount                         AssessorAccount?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([role, isActive])
+}
+
+model UserRoleGrant {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role      Role
+  createdAt DateTime @default(now())
+
+  @@unique([userId, role])
+  @@index([role])
+}
+
+//////////////////////////////////////////////////////
+// ASSESSOR PROGRAMME
+//////////////////////////////////////////////////////
+
+model AssessorAccount {
+  id                      Int                              @id @default(autoincrement())
+  userId                  Int?                             @unique
+  user                    User?                            @relation(fields: [userId], references: [id], onDelete: SetNull)
+  firstName               String
+  lastName                String
+  certificateName         String
+  email                   String                           @unique
+  password                String
+  phone                   String
+  address                 String
+  city                    String
+  state                   String
+  country                 String
+  postalCode              String
+  dateOfBirth             DateTime
+  applicationTypes        AssessorApplicationType[]
+  isActive                Boolean                          @default(true)
+  isAssessor              Boolean                          @default(false)
+  promotedAt              DateTime?
+  applications            AssessorApplication[]
+  enrollments             AssessorEnrollment[]
+  preRegistrations        AssessorCoursePreRegistration[]
+  sessions                AssessorAuthSession[]
+  profileChange           AssessorProfileChangeRequest?
+  emailVerifiedAt         DateTime?
+  emailVerificationTokens AssessorEmailVerificationToken[]
+  createdAt               DateTime                         @default(now())
+  updatedAt               DateTime                         @updatedAt
+
+  @@index([isAssessor, isActive])
+}
+
+model AssessorProfileChangeRequest {
+  id           Int                         @id @default(autoincrement())
+  accountId    Int                         @unique
+  account      AssessorAccount             @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  proposedData Json
+  status       AssessorProfileChangeStatus @default(PENDING)
+  reviewReason String?
+  reviewedById Int?
+  reviewedBy   User?                       @relation("AssessorProfileChangeReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+  reviewedAt   DateTime?
+  createdAt    DateTime                    @default(now())
+  updatedAt    DateTime                    @updatedAt
+
+  @@index([status, createdAt])
+}
+
+model AssessorApplication {
+  id           Int                       @id @default(autoincrement())
+  accountId    Int
+  account      AssessorAccount           @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  pathway      AssessorPathway
+  status       AssessorApplicationStatus @default(PENDING_REVIEW)
+  reviewReason String?
+  reviewedById Int?
+  reviewedBy   User?                     @relation("AssessorApplicationReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+  reviewedAt   DateTime?
+  enrollments  AssessorEnrollment[]
+  createdAt    DateTime                  @default(now())
+  updatedAt    DateTime                  @updatedAt
+
+  @@unique([accountId, pathway])
+  @@index([pathway, status, createdAt])
+}
+
+model AssessorCourse {
+  id                      Int                             @id @default(autoincrement())
+  pathway                 AssessorPathway
+  applicationType         AssessorApplicationType
+  title                   String
+  description             String
+  scheduleType            AssessorScheduleType            @default(EXACT)
+  registrationStatus      AssessorRegistrationStatus      @default(OPEN)
+  startTime               DateTime?
+  endTime                 DateTime?
+  registrationDeadline    DateTime?
+  timezone                String                          @default("Asia/Kolkata")
+  mode                    TrainingMode
+  meetingLink             String?
+  location                String?
+  imageUrl                String?
+  capacity                Int
+  price                   Decimal                         @default(0) @db.Decimal(10, 2)
+  priceUSD                Decimal                         @default(0) @db.Decimal(10, 2)
+  status                  AssessorCourseStatus            @default(PUBLISHED)
+  certificateDetails      Json?
+  certificateApprovedAt   DateTime?
+  certificateApprovedById Int?
+  certificateApprovedBy   User?                           @relation("AssessorCourseCertificateApprover", fields: [certificateApprovedById], references: [id], onDelete: SetNull)
+  createdById             Int
+  createdBy               User                            @relation("AssessorCourseCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  trainerId               Int?
+  trainer                 User?                           @relation("AssessorCourseInstructor", fields: [trainerId], references: [id], onDelete: SetNull)
+  trainerAmount           Decimal?                        @db.Decimal(10, 2)
+  trainerPayout           TrainerPayout?
+  enrollments             AssessorEnrollment[]
+  preRegistrations        AssessorCoursePreRegistration[]
+  materials               AssessorCourseMaterial[]
+  feedbackForm            AssessorCourseFeedbackForm?
+  createdAt               DateTime                        @default(now())
+  updatedAt               DateTime                        @updatedAt
+
+  @@index([pathway, applicationType, status, startTime])
+  @@index([trainerId])
+}
+
+model AssessorCoursePreRegistration {
+  id                        Int                           @id @default(autoincrement())
+  courseId                  Int
+  course                    AssessorCourse                @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  accountId                 Int
+  account                   AssessorAccount               @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  status                    AssessorPreRegistrationStatus @default(SUBMITTED)
+  currentOrganizationName   String
+  designation               String
+  expertiseAreas            String[]
+  relevantExperienceYears   Decimal                       @db.Decimal(5, 2)
+  permanentAddress          String
+  state                     String
+  postalCode                String
+  qualificationStorageKey   String
+  qualificationOriginalName String
+  qadxStorageKey            String?
+  qadxOriginalName          String?
+  cvStorageKey              String
+  cvOriginalName            String
+  reviewReason              String?
+  reviewedById              Int?
+  reviewedBy                User?                         @relation("AssessorPreRegistrationReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+  reviewedAt                DateTime?
+  paymentCurrency           PaymentCurrency?
+  paymentMethod             PaymentMethod?
+  gstNumber                 String?
+  transactionId             String?
+  paymentProofStorageKey    String?
+  paymentProofOriginalName  String?
+  paymentAmount             Decimal?                      @db.Decimal(10, 2)
+  paymentReceived           Decimal?                      @db.Decimal(10, 2)
+  paymentStatus             PaymentStatus?
+  paymentRemarks            String?
+  paymentReviewedById       Int?
+  paymentReviewedBy         User?                         @relation("AssessorPreRegistrationPaymentReviewer", fields: [paymentReviewedById], references: [id], onDelete: SetNull)
+  paymentReviewedAt         DateTime?
+  paymentSubmissions        AssessorPaymentSubmission[]
+  enrollments               AssessorEnrollment[]
+  createdAt                 DateTime                      @default(now())
+  updatedAt                 DateTime                      @updatedAt
+
+  @@unique([courseId, accountId])
+  @@index([status, createdAt])
+  @@index([paymentStatus, updatedAt])
+}
+
+model AssessorCourseMaterial {
+  id           Int            @id @default(autoincrement())
+  courseId     Int
+  course       AssessorCourse @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  storageKey   String         @unique
+  originalName String
+  mimeType     String
+  sizeBytes    Int
+  uploadedAt   DateTime       @default(now())
+
+  @@index([courseId, uploadedAt])
+}
+
+// Each submission is retained, including partial and rejected payments.
+model AssessorPaymentSubmission {
+  submittedByAdminId Int?
+  id                Int                           @id @default(autoincrement())
+  preRegistrationId Int
+  preRegistration   AssessorCoursePreRegistration @relation(fields: [preRegistrationId], references: [id], onDelete: Restrict)
+  currency          PaymentCurrency
+  amount            Decimal                       @db.Decimal(10, 2)
+  receivedAmount    Decimal?                      @db.Decimal(10, 2)
+  paymentMethod     PaymentMethod
+  transactionId     String
+  proofStorageKey   String?
+  proofOriginalName String?
+  status            PaymentStatus                 @default(PENDING)
+  remarks           String?
+  reviewedById      Int?
+  reviewedAt        DateTime?
+  createdAt         DateTime                      @default(now())
+
+  @@index([preRegistrationId, createdAt])
+}
+
+model AssessorEnrollment {
+  id                   Int                               @id @default(autoincrement())
+  courseId             Int
+  course               AssessorCourse                    @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  accountId            Int
+  account              AssessorAccount                   @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  applicationId        Int
+  application          AssessorApplication               @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  preRegistrationId    Int?
+  preRegistration      AssessorCoursePreRegistration?    @relation(fields: [preRegistrationId], references: [id], onDelete: SetNull)
+  source               AssessorEnrollmentSource          @default(STANDARD)
+  paymentWaived        Boolean                           @default(false)
+  waiverReason         String?
+  assignedById         Int?
+  assignedBy           User?                             @relation("AssessorEnrollmentAssigner", fields: [assignedById], references: [id], onDelete: SetNull)
+  assignedAt           DateTime?
+  attemptNumber        Int                               @default(1)
+  previousEnrollmentId Int?
+  previousEnrollment   AssessorEnrollment?               @relation("AssessorRetestChain", fields: [previousEnrollmentId], references: [id], onDelete: SetNull)
+  retestEnrollments    AssessorEnrollment[]              @relation("AssessorRetestChain")
+  certificate          AssessorCertificate?
+  feedbackSubmission   AssessorCourseFeedbackSubmission?
+  status               AssessorEnrollmentStatus          @default(ASSIGNED)
+  attendanceConfirmed  Boolean                           @default(false)
+  resultNotes          String?
+  confirmedById        Int?
+  confirmedBy          User?                             @relation("AssessorResultConfirmer", fields: [confirmedById], references: [id], onDelete: SetNull)
+  confirmedAt          DateTime?
+  feedbackRequired     Boolean                           @default(true)
+  feedbackWaiverReason String?
+  feedbackWaivedById   Int?
+  feedbackWaivedBy     User?                             @relation("AssessorFeedbackWaiverAdmin", fields: [feedbackWaivedById], references: [id], onDelete: SetNull)
+  feedbackWaivedAt     DateTime?
+  createdAt            DateTime                          @default(now())
+  updatedAt            DateTime                          @updatedAt
+
+  @@unique([courseId, accountId])
+  @@index([applicationId, status])
+  @@index([preRegistrationId])
+  @@index([previousEnrollmentId])
+  @@index([feedbackRequired, feedbackWaivedAt])
+}
+
+model AssessorCertificate {
+  id                    Int                           @id @default(autoincrement())
+  enrollmentId          Int                           @unique
+  enrollment            AssessorEnrollment            @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
+  certificateNumber     String                        @unique
+  type                  AssessorCertificateType
+  status                AssessorCertificateStatus     @default(GENERATED)
+  verificationTokenHash String                        @unique
+  printSnapshot         Json
+  revision              Int                           @default(1)
+  unsignedStorageKey    String
+  signedStorageKey      String?
+  signedFileName        String?
+  signedChecksum        String?
+  generatedById         Int
+  generatedBy           User                          @relation("AssessorCertificateGenerator", fields: [generatedById], references: [id])
+  uploadedById          Int?
+  uploadedBy            User?                         @relation("AssessorCertificateUploader", fields: [uploadedById], references: [id], onDelete: SetNull)
+  uploadedAt            DateTime?
+  issuedById            Int?
+  issuedBy              User?                         @relation("AssessorCertificateIssuer", fields: [issuedById], references: [id], onDelete: SetNull)
+  issuedAt              DateTime?
+  createdAt             DateTime                      @default(now())
+  updatedAt             DateTime                      @updatedAt
+  revisions             AssessorCertificateRevision[]
+
+  @@index([status, type])
+}
+
+model AssessorCertificateRevision {
+  id                    Int                       @id @default(autoincrement())
+  certificateId         Int
+  certificate           AssessorCertificate       @relation(fields: [certificateId], references: [id], onDelete: Cascade)
+  revision              Int
+  verificationTokenHash String                    @unique
+  printSnapshot         Json
+  unsignedStorageKey    String
+  signedStorageKey      String?
+  signedFileName        String?
+  signedChecksum        String?
+  status                AssessorCertificateStatus
+  generatedById         Int
+  uploadedById          Int?
+  uploadedAt            DateTime?
+  issuedById            Int?
+  issuedAt              DateTime?
+  revokedById           Int?
+  revokedAt             DateTime?
+  revocationReason      String?
+  archivedAt            DateTime                  @default(now())
+
+  @@unique([certificateId, revision])
+  @@index([certificateId, status])
+}
+
+model AssessorCourseFeedbackForm {
+  id                    Int                                @id @default(autoincrement())
+  courseId              Int                                @unique
+  course                AssessorCourse                     @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  sourceTemplateVersion Int
+  questions             AssessorCourseFeedbackQuestion[]
+  submissions           AssessorCourseFeedbackSubmission[]
+  createdAt             DateTime                           @default(now())
+
+  @@index([createdAt])
+}
+
+model AssessorCourseFeedbackQuestion {
+  id       Int                            @id @default(autoincrement())
+  formId   Int
+  form     AssessorCourseFeedbackForm     @relation(fields: [formId], references: [id], onDelete: Cascade)
+  prompt   String
+  type     FeedbackQuestionType
+  required Boolean                        @default(true)
+  position Int
+  options  Json?
+  answers  AssessorCourseFeedbackAnswer[]
+
+  @@index([formId, position])
+}
+
+model AssessorCourseFeedbackSubmission {
+  id           Int                            @id @default(autoincrement())
+  formId       Int
+  form         AssessorCourseFeedbackForm     @relation(fields: [formId], references: [id], onDelete: Cascade)
+  enrollmentId Int                            @unique
+  enrollment   AssessorEnrollment             @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
+  answers      AssessorCourseFeedbackAnswer[]
+  submittedAt  DateTime                       @default(now())
+
+  @@index([formId, submittedAt])
+}
+
+model AssessorCourseFeedbackAnswer {
+  id           Int                              @id @default(autoincrement())
+  submissionId Int
+  submission   AssessorCourseFeedbackSubmission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+  questionId   Int
+  question     AssessorCourseFeedbackQuestion   @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  value        Json
+
+  @@unique([submissionId, questionId])
+  @@index([questionId])
+}
+
+model AssessorAuthSession {
+  id               String          @id @default(uuid())
+  accountId        Int
+  account          AssessorAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  expiresAt        DateTime
+  revokedAt        DateTime?
+  revocationReason String?
+  ipAddress        String?
+  userAgent        String?
+  createdAt        DateTime        @default(now())
+
+  @@index([accountId, revokedAt, expiresAt])
+}
+
+model TotpCredential {
+  id                  String    @id @default(uuid())
+  userId              Int       @unique
+  user                User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  encryptedSecret     String
+  recoveryCodeHashes  String[]
+  verifiedAt          DateTime?
+  enrollmentExpiresAt DateTime?
+  lastUsedStep        BigInt?
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+}
+
+model AuthStepChallenge {
+  tokenHash String @id
+  userId Int
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  purpose String
+  expiresAt DateTime
+  usedAt DateTime?
+  createdAt DateTime @default(now())
+
+  @@index([userId, usedAt])
+  @@index([expiresAt])
+}
+
+model PasswordResetToken {
+  id        String    @id @default(uuid())
+  userId    Int
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId, expiresAt])
+}
+
+model EmailVerificationToken {
+  id        String    @id @default(uuid())
+  userId    Int
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId, expiresAt])
+}
+
+model AssessorEmailVerificationToken {
+  id        String          @id @default(uuid())
+  accountId Int
+  account   AssessorAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  tokenHash String          @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime        @default(now())
+
+  @@index([accountId, expiresAt])
+}
+
+model AuthSession {
+  id               String    @id @default(uuid())
+  userId           Int
+  user             User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt        DateTime
+  revokedAt        DateTime?
+  revocationReason String?
+  ipAddress        String?
+  userAgent        String?
+  activeRole       Role?
+  authenticationMethod String @default("PASSWORD")
+  createdAt        DateTime  @default(now())
+
+  @@index([userId, revokedAt, expiresAt])
+  @@index([expiresAt])
+}
+
+model EmailLoginChallenge {
+  id String @id @default(uuid())
+  email String
+  purpose String
+  codeHash String
+  expiresAt DateTime
+  attempts Int @default(0)
+  usedAt DateTime?
+  proofUsedAt DateTime?
+  createdAt DateTime @default(now())
+  @@index([email, purpose, createdAt])
+  @@index([expiresAt])
+}
+
+model ParticipantSupportSession {
+  id String @id @default(uuid())
+  adminSessionId String
+  actorId Int
+  targetId Int
+  portal String
+  reason String
+  expiresAt DateTime
+  endedAt DateTime?
+  createdAt DateTime @default(now())
+  @@index([adminSessionId, expiresAt])
+}
+
+model ManagedConversionRequest {
+  id String @id @default(uuid())
+  targetId Int @unique
+  requestedById Int
+  target User @relation("ManagedConversionTarget", fields: [targetId], references: [id], onDelete: Cascade)
+  requestedBy User @relation("ManagedConversionRequester", fields: [requestedById], references: [id], onDelete: Cascade)
+  contact String
+  reason String
+  consent String
+  createdAt DateTime @default(now())
+  expiresAt DateTime
+}
+
+model ManagedAccessSession {
+  id String @id @default(uuid())
+  adminSessionId String
+  actorId Int
+  targetId Int
+  expiresAt DateTime
+  endedAt DateTime?
+  createdAt DateTime @default(now())
+  @@index([targetId, expiresAt])
+}
+
+model RateLimitBucket {
+  key       String   @id
+  count     Int
+  resetAt   DateTime
+  updatedAt DateTime @updatedAt
+
+  @@index([resetAt])
+}
+
+model TrainerVerificationProfile {
+  id                 Int       @id @default(autoincrement())
+  trainerId          Int       @unique
+  trainer            User      @relation(fields: [trainerId], references: [id], onDelete: Cascade)
+  resumeFilename     String
+  resumeOriginalName String
+  expertise          String?
+  yearsExperience    Int?
+  termsVersion       String
+  termsAcceptedAt    DateTime
+  submittedAt        DateTime  @default(now())
+  reviewedAt         DateTime?
+  reviewedById       Int?
+  reviewReason       String?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  @@index([submittedAt])
+}
+
+model TrainerProfileChangeRequest {
+  id                 Int                        @id @default(autoincrement())
+  trainerId          Int                        @unique
+  trainer            User                       @relation(fields: [trainerId], references: [id], onDelete: Cascade)
+  firstName          String
+  lastName           String
+  phone              String?
+  expertise          String?
+  yearsExperience    Int?
+  resumeFilename     String?
+  resumeOriginalName String?
+  status             TrainerProfileChangeStatus @default(PENDING)
+  submittedAt        DateTime                   @default(now())
+  reviewedAt         DateTime?
+  reviewedById       Int?
+  reviewReason       String?
+  createdAt          DateTime                   @default(now())
+  updatedAt          DateTime                   @updatedAt
+
+  @@index([status, submittedAt])
+}
+
+//////////////////////////////////////////////////////
+// TRAINING
+//////////////////////////////////////////////////////
+
+//////////////////////////////////////////////////////
+// TRAINING
+//////////////////////////////////////////////////////
+
+model Training {
+  id Int @id @default(autoincrement())
+
+  title       String
+  description String
+
+  trainerId Int?
+  trainer   User? @relation("TrainerTrainings", fields: [trainerId], references: [id])
+
+  createdById Int
+  createdBy   User @relation("AdminCreatedTrainings", fields: [createdById], references: [id])
+
+  updatedById Int?
+  updatedBy   User? @relation("AdminUpdatedTrainings", fields: [updatedById], references: [id])
+
+  trainingDate         DateTime
+  registrationDeadline DateTime
+
+  startTime DateTime
+  endTime   DateTime
+
+  timezone String @default("Asia/Kolkata")
+
+  mode TrainingMode
+
+  price    Decimal @db.Decimal(10, 2)
+  priceUSD Decimal @default(0) @db.Decimal(10, 2)
+
+  capacity Int
+
+  meetingLink String?
+
+  certificatePrefix String
+
+  imageUrl String?
+
+  materialStorageKey   String?
+  materialOriginalName String?
+  materialMimeType     String?
+  materialUploadedAt   DateTime?
+  materialUploadedById Int?
+  materialUploadedBy   User?              @relation("TrainingMaterialUploader", fields: [materialUploadedById], references: [id], onDelete: SetNull)
+  materials            TrainingMaterial[]
+
+  status TrainingStatus @default(ACTIVE)
+
+  isActive Boolean @default(true)
+
+  applications       Application[]
+  feedbackForm       TrainingFeedbackForm?
+  trainerAssignments TrainingTrainerAssignment[]
+  trainerInvitations TrainingTrainerInvitation[]
+  trainerPayouts     TrainerPayout[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([trainerId])
+  @@index([trainingDate])
+  @@index([status])
+  @@index([isActive])
+}
+
+model TrainingMaterial {
+  id           Int      @id @default(autoincrement())
+  trainingId   Int
+  training     Training @relation(fields: [trainingId], references: [id], onDelete: Cascade)
+  storageKey   String
+  originalName String
+  mimeType     String
+  sizeBytes    Int
+  uploadedAt   DateTime @default(now())
+  uploadedById Int?
+
+  @@index([trainingId, uploadedAt])
+}
+
+model TrainingTrainerAssignment {
+  id           Int                        @id @default(autoincrement())
+  trainingId   Int
+  training     Training                   @relation(fields: [trainingId], references: [id], onDelete: Cascade)
+  trainerId    Int
+  trainer      User                       @relation("AssignedTrainer", fields: [trainerId], references: [id])
+  invitationId Int?                       @unique
+  invitation   TrainingTrainerInvitation? @relation(fields: [invitationId], references: [id], onDelete: SetNull)
+  agreedAmount Decimal                    @db.Decimal(10, 2)
+  acceptedAt   DateTime                   @default(now())
+  createdAt    DateTime                   @default(now())
+  updatedAt    DateTime                   @updatedAt
+
+  @@unique([trainingId, trainerId])
+  @@index([trainerId, trainingId])
+}
+
+model OrganizationMember {
+  id                     Int                   @id @default(autoincrement())
+  organizationUserId     Int
+  organizationUser       User                  @relation(fields: [organizationUserId], references: [id], onDelete: Cascade)
+  fullName               String
+  email                  String?
+  certificateDisplayName String
+  certificateTitle       String?
+  certificateCustomTitle String?
+  isActive               Boolean               @default(true)
+  applicationAttendees   ApplicationAttendee[]
+  createdAt              DateTime              @default(now())
+  updatedAt              DateTime              @updatedAt
+
+  @@index([organizationUserId, isActive])
+}
+
+model TrainingTrainerInvitation {
+  id Int @id @default(autoincrement())
+
+  trainingId Int
+  training   Training @relation(fields: [trainingId], references: [id], onDelete: Cascade)
+
+  trainerId Int
+  trainer   User @relation("InvitedTrainer", fields: [trainerId], references: [id])
+
+  invitedById Int
+  invitedBy   User @relation("TrainerInvitationSender", fields: [invitedById], references: [id])
+
+  offeredAmount Decimal @db.Decimal(10, 2)
+
+  status          TrainerInvitationStatus @default(PENDING)
+  respondedAt     DateTime?
+  responseReason  String?
+  termsVersion    String?
+  termsAcceptedAt DateTime?
+  termsSnapshot   Json?
+
+  createdAt  DateTime                   @default(now())
+  updatedAt  DateTime                   @updatedAt
+  assignment TrainingTrainerAssignment?
+
+  @@index([trainingId, status])
+  @@index([trainerId, status])
+  @@index([invitedById])
+}
+
+model TrainerPayout {
+  id Int @id @default(autoincrement())
+
+  trainingId Int?
+  training   Training? @relation(fields: [trainingId], references: [id], onDelete: Cascade)
+
+  assessorCourseId Int?            @unique
+  assessorCourse   AssessorCourse? @relation(fields: [assessorCourseId], references: [id], onDelete: Cascade)
+
+  trainerId Int
+  trainer   User @relation("TrainerPayoutRecipient", fields: [trainerId], references: [id])
+
+  amount Decimal             @db.Decimal(10, 2)
+  status TrainerPayoutStatus @default(DUE)
+
+  proofUrl String?
+  paidAt   DateTime?
+  paidById Int?
+  paidBy   User?     @relation("TrainerPayoutAdmin", fields: [paidById], references: [id])
+  remarks  String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([trainingId, trainerId])
+  @@index([trainerId, status])
+  @@index([status])
+  @@index([paidById])
+}
+
+//////////////////////////////////////////////////////
+// APPLICATION
+//////////////////////////////////////////////////////
+
+model Application {
+  id Int @id @default(autoincrement())
+
+  applicationNumber String @unique
+
+  userId     Int
+  trainingId Int
+
+  status ApplicationStatus @default(PENDING)
+
+  remarks String?
+
+  appliedAt DateTime @default(now())
+
+  approvedAt DateTime?
+
+  approvedById Int?
+  approvedBy   User? @relation("AdminApprovedApplications", fields: [approvedById], references: [id])
+
+  paymentWaived     Boolean   @default(false)
+  paymentWaivedAt   DateTime?
+  paymentWaivedById Int?
+  paymentWaivedBy   User?     @relation("AdminWaivedApplicationPayments", fields: [paymentWaivedById], references: [id])
+
+  enrollmentSource  EnrollmentSource @default(STANDARD)
+  enrollmentReason  String?
+  adminEnrolledAt   DateTime?
+  adminEnrolledById Int?
+  adminEnrolledBy   User?            @relation("AdminEnrolledApplications", fields: [adminEnrolledById], references: [id])
+
+  attendanceConfirmed     Boolean   @default(false)
+  attendanceConfirmedAt   DateTime?
+  attendanceConfirmedById Int?
+  attendanceConfirmedBy   User?     @relation("AttendanceConfirmedApplications", fields: [attendanceConfirmedById], references: [id])
+
+  feedbackRequired    Boolean   @default(true)
+  feedbackWaivedAt    DateTime?
+  feedbackWaivedById  Int?
+  feedbackWaivedBy    User?     @relation("AdminWaivedApplicationFeedback", fields: [feedbackWaivedById], references: [id])
+  feedbackWaiverReason String?
+
+  baseFeeAmount Decimal         @default(0) @db.Decimal(10, 2)
+  gstRate       Decimal         @default(0) @db.Decimal(5, 2)
+  gstAmount     Decimal         @default(0) @db.Decimal(10, 2)
+  feeAmount     Decimal         @default(0) @db.Decimal(10, 2)
+  seatCount     Int             @default(1)
+  currency      PaymentCurrency @default(INR)
+  gstNumber     String?
+
+  certificateWithheld       Boolean   @default(false)
+  certificateWithheldReason String?
+  certificateWithheldAt     DateTime?
+  certificateWithheldById   Int?
+  certificateWithheldBy     User?     @relation("AdminWithheldCertificates", fields: [certificateWithheldById], references: [id])
+
+  user User @relation("UserApplications", fields: [userId], references: [id], onDelete: Cascade)
+
+  training Training @relation(fields: [trainingId], references: [id], onDelete: Cascade)
+
+  payments Payment[]
+
+  certificates        Certificate[]
+  feedback            TrainingFeedback?
+  attendees           ApplicationAttendee[]
+  feedbackSubmissions TrainingFeedbackSubmission[]
+
+  @@unique([userId, trainingId])
+  @@index([userId])
+  @@index([trainingId])
+  @@index([paymentWaivedById])
+  @@index([certificateWithheldById])
+  @@index([adminEnrolledById])
+  @@index([attendanceConfirmedById])
+  @@index([feedbackWaivedById])
+  @@index([enrollmentSource])
+}
+
+model ApplicationAttendee {
+  id                     Int                          @id @default(autoincrement())
+  applicationId          Int
+  application            Application                  @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  organizationMemberId   Int?
+  organizationMember     OrganizationMember?          @relation(fields: [organizationMemberId], references: [id], onDelete: Restrict)
+  fullName               String
+  certificateDisplayName String?
+  certificates           Certificate[]
+  feedbackSubmissions    TrainingFeedbackSubmission[]
+  createdAt              DateTime                     @default(now())
+
+  @@unique([applicationId, organizationMemberId])
+  @@index([applicationId])
+  @@index([organizationMemberId])
+}
+
+//////////////////////////////////////////////////////
+// PAYMENT
+//////////////////////////////////////////////////////
+
+model Payment {
+  submittedByAdminId Int?
+  id Int @id @default(autoincrement())
+
+  applicationId Int
+  application   Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+
+  amount         Decimal  @db.Decimal(10, 2)
+  receivedAmount Decimal? @db.Decimal(10, 2)
+
+  paymentMethod PaymentMethod
+
+  transactionId String @unique
+
+  screenshotUrl String
+
+  status PaymentStatus @default(PENDING)
+
+  remarks String?
+
+  paidAt DateTime?
+
+  approvedAt DateTime?
+
+  approvedById Int?
+  approvedBy   User? @relation("AdminApprovedPayments", fields: [approvedById], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([applicationId])
+  @@index([status])
+}
+
+model PaymentSettings {
+  id                 Int      @id @default(1)
+  qrStorageKey       String?
+  recipientName      String?
+  upiId              String?
+  instructions       String?
+  isEnabled          Boolean  @default(false)
+  bankAccountName    String?
+  bankAddress        String?
+  bankAccountNumber  String?
+  bankIfsc           String?
+  bankDetailsEnabled Boolean  @default(false)
+  version            Int      @default(1)
+  updatedById        Int?
+  updatedBy          User?    @relation("PaymentSettingsUpdater", fields: [updatedById], references: [id], onDelete: SetNull)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  @@index([updatedById])
+}
+
+//////////////////////////////////////////////////////
+// CERTIFICATE
+//////////////////////////////////////////////////////
+
+model Certificate {
+  id Int @id @default(autoincrement())
+
+  applicationId Int
+  application   Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+
+  attendeeId Int?
+  attendee   ApplicationAttendee? @relation(fields: [attendeeId], references: [id], onDelete: SetNull)
+
+  certificateNumber String @unique
+
+  certificateUrl        String?
+  storageKey            String?
+  verificationTokenHash String?      @unique
+  status                String       @default("VALID")
+  recipientName         String?
+  trainingTitle         String?
+  trainingStartTime     DateTime?
+  trainingEndTime       DateTime?
+  trainingTimezone      String?
+  templateVersion       String?
+  revokedAt             DateTime?
+  replacesCertificateId Int?         @unique
+  replaces              Certificate? @relation("CertificateReissue", fields: [replacesCertificateId], references: [id], onDelete: SetNull)
+  replacedBy            Certificate? @relation("CertificateReissue")
+
+  issuedAt DateTime @default(now())
+
+  issuedById Int
+  issuedBy   User @relation("AdminIssuedCertificates", fields: [issuedById], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([certificateNumber])
+  @@index([issuedById])
+  @@index([applicationId, status])
+  @@index([attendeeId, status])
+}
+
+model TrainingFeedback {
+  id              Int         @id @default(autoincrement())
+  applicationId   Int         @unique
+  application     Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  rating          Int
+  writtenFeedback String
+  submittedAt     DateTime    @default(now())
+
+  @@index([rating])
+  @@index([submittedAt])
+}
+
+model FeedbackTemplate {
+  id          Int                          @id @default(autoincrement())
+  name        String                       @default("Default training feedback")
+  version     Int                          @default(1)
+  questions   FeedbackTemplateQuestion[]
+  assignments FeedbackTemplateAssignment[]
+  createdAt   DateTime                     @default(now())
+  updatedAt   DateTime                     @updatedAt
+}
+
+model FeedbackTemplateAssignment {
+  id            Int                   @id @default(autoincrement())
+  programmeType FeedbackProgrammeType @unique
+  templateId    Int
+  template      FeedbackTemplate      @relation(fields: [templateId], references: [id], onDelete: Restrict)
+  updatedAt     DateTime              @updatedAt
+
+  @@index([templateId])
+}
+
+model FeedbackTemplateQuestion {
+  id         Int                  @id @default(autoincrement())
+  templateId Int
+  template   FeedbackTemplate     @relation(fields: [templateId], references: [id], onDelete: Cascade)
+  prompt     String
+  type       FeedbackQuestionType
+  required   Boolean              @default(true)
+  position   Int
+  options    Json?
+
+  @@index([templateId, position])
+}
+
+model TrainingFeedbackForm {
+  id                    Int                          @id @default(autoincrement())
+  trainingId            Int                          @unique
+  training              Training                     @relation(fields: [trainingId], references: [id], onDelete: Cascade)
+  sourceTemplateVersion Int
+  questions             TrainingFeedbackQuestion[]
+  submissions           TrainingFeedbackSubmission[]
+  createdAt             DateTime                     @default(now())
+
+  @@index([createdAt])
+}
+
+model TrainingFeedbackQuestion {
+  id       Int                      @id @default(autoincrement())
+  formId   Int
+  form     TrainingFeedbackForm     @relation(fields: [formId], references: [id], onDelete: Cascade)
+  prompt   String
+  type     FeedbackQuestionType
+  required Boolean                  @default(true)
+  position Int
+  options  Json?
+  answers  TrainingFeedbackAnswer[]
+
+  @@index([formId, position])
+}
+
+model TrainingFeedbackSubmission {
+  id            Int                      @id @default(autoincrement())
+  formId        Int
+  form          TrainingFeedbackForm     @relation(fields: [formId], references: [id], onDelete: Cascade)
+  applicationId Int
+  application   Application              @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  attendeeId    Int
+  attendee      ApplicationAttendee      @relation(fields: [attendeeId], references: [id], onDelete: Cascade)
+  answers       TrainingFeedbackAnswer[]
+  submittedAt   DateTime                 @default(now())
+
+  @@unique([formId, attendeeId])
+  @@index([applicationId])
+  @@index([submittedAt])
+}
+
+model TrainingFeedbackAnswer {
+  id           Int                        @id @default(autoincrement())
+  submissionId Int
+  submission   TrainingFeedbackSubmission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+  questionId   Int
+  question     TrainingFeedbackQuestion   @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  value        Json
+
+  @@unique([submissionId, questionId])
+  @@index([questionId])
+}
+
+//////////////////////////////////////////////////////
+// NOTIFICATION
+//////////////////////////////////////////////////////
+
+model Notification {
+  id Int @id @default(autoincrement())
+
+  userId Int
+
+  title String
+
+  message String
+
+  link     String?
+  category String  @default("GENERAL")
+
+  isRead Boolean @default(false)
+
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model EmailSuppression {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  reason    String
+  source    String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([createdAt])
+}
+
+model EmailDelivery {
+  id                String              @id @default(uuid())
+  recipient         String
+  subject           String
+  status            EmailDeliveryStatus @default(QUEUED)
+  providerMessageId String?
+  failureReason     String?
+  metadata          Json?
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+
+  @@index([recipient, createdAt])
+  @@index([status, createdAt])
+}
+
+model OperationalEvent {
+  id         String                @id @default(uuid())
+  level      OperationalEventLevel
+  source     String
+  message    String
+  context    Json?
+  resolvedAt DateTime?
+  createdAt  DateTime              @default(now())
+
+  @@index([level, createdAt])
+  @@index([resolvedAt, createdAt])
+}
+
+model BackgroundJob {
+  id          String              @id @default(uuid())
+  type        BackgroundJobType
+  status      BackgroundJobStatus @default(PENDING)
+  payload     Json
+  result      Json?
+  requestedById Int?
+  uniqueKey   String?             @unique
+  attempts    Int                 @default(0)
+  maxAttempts Int                 @default(5)
+  availableAt DateTime            @default(now())
+  lockedAt    DateTime?
+  lockedBy    String?
+  lastError   String?
+  completedAt DateTime?
+  createdAt   DateTime            @default(now())
+  updatedAt   DateTime            @updatedAt
+
+  @@index([status, availableAt])
+  @@index([type, status])
+  @@index([completedAt])
+}
+
+model ServiceHeartbeat {
+  name       String   @id
+  lastSeenAt DateTime
+  metadata   Json?
+  updatedAt  DateTime @updatedAt
+}
+
+model AuditLog {
+  id Int @id @default(autoincrement())
+
+  action     AuditAction
+  entityType String
+  entityId   String
+
+  actorId   Int
+  actor     User @relation("AuditActor", fields: [actorId], references: [id], onDelete: Restrict)
+  actorRole Role
+
+  targetUserId Int?
+  oldValues    Json?
+  newValues    Json?
+  reason       String?
+  ipAddress    String?
+  userAgent    String?
+
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([action])
+  @@index([actorId])
+  @@index([targetUserId])
+  @@index([entityType, entityId])
+}
+
+model BlogPost {
+  id          Int          @id @default(autoincrement())
+  title       String
+  slug        String       @unique
+  excerpt     String
+  content     String
+  imageUrl    String?
+  isPublished Boolean      @default(false)
+  publishedAt DateTime?
+  authorId    Int
+  author      User         @relation("BlogAuthor", fields: [authorId], references: [id], onDelete: Restrict)
+  likes       BlogLike[]
+  reviews     BlogReview[]
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  @@index([isPublished, publishedAt])
+  @@index([authorId])
+}
+
+model BlogLike {
+  id        Int      @id @default(autoincrement())
+  blogId    Int
+  blog      BlogPost @relation(fields: [blogId], references: [id], onDelete: Cascade)
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([blogId, userId])
+  @@index([userId])
+}
+
+model BlogReview {
+  id        Int              @id @default(autoincrement())
+  blogId    Int
+  blog      BlogPost         @relation(fields: [blogId], references: [id], onDelete: Cascade)
+  userId    Int
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  content   String
+  status    BlogReviewStatus @default(PENDING)
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
+
+  @@index([blogId, status, createdAt])
+  @@index([userId])
+}
