@@ -15,15 +15,15 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@sentry/react": "^10.71.0",
-    "axios": "^1.20.0",
+    "@sentry/react": "^11.23.0",
+    "axios": "^1.22.0",
     "date-fns": "^4.4.0",
-    "libphonenumber-js": "^1.13.9",
-    "lucide-react": "^1.26.0",
+    "libphonenumber-js": "^1.13.18",
+    "lucide-react": "^1.88.0",
     "pdfjs-dist": "^6.2.108",
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
-    "react-router-dom": "^7.18.2"
+    "react-router-dom": "^7.18.7"
   },
   "devDependencies": {
     "@playwright/test": "^1.63.0",
