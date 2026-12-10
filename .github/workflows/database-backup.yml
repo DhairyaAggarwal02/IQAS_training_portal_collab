@@ -45,7 +45,7 @@ jobs:
           pg_restore --no-owner --no-acl --exit-on-error --dbname=postgresql://restore:restore@localhost:5432/restore_check restore.dump
           psql postgresql://restore:restore@localhost:5432/restore_check -c 'SELECT COUNT(*) AS migration_count FROM "_prisma_migrations";'
           rm restore.dump
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: steps.configuration.outputs.ready == 'true'
         with:
           name: iqas-database-backup-${{ github.run_id }}
